@@ -1,0 +1,45 @@
+# Restricted clinical data and derived patient-level artifacts
+*.csv
+*.csv.gz
+*.tsv
+*.parquet
+*.feather
+*.pkl
+*.pickle
+*.dta
+*.sas7bdat
+*.json
+*.jsonl
+*.ndjson
+
+# Documents and rendered outputs
+*.doc
+*.docx
+*.pdf
+*.png
+*.svg
+*.jpg
+*.jpeg
+
+# Credentials and local configuration
+.env
+.env.*
+*.pem
+*.key
+credentials*
+secrets*
+
+# Python and notebook state
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.python_deps/
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/
