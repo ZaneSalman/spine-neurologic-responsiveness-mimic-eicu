@@ -76,7 +76,9 @@ The clinical categories and decline threshold were selected post hoc for interpr
 
 ## Citation
 
-Please cite the final peer-reviewed article when available. Until then, use the metadata in `CITATION.cff`.
+Please cite the final peer-reviewed article when available. The archived software release is:
+
+> Salman Z, Zeitouny R, Salman S, Abdallah Y, Baki Z, Gerges C, Shatby A, Bhagat I, Tripuraneni A. Early Neurologic Responsiveness After Spine Surgery: MIMIC-IV and eICU Analysis Code. Version v1.0.0. Zenodo. 2026. https://doi.org/10.5281/zenodo.21841703
 
 ## License
 

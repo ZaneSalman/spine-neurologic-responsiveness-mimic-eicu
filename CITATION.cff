@@ -9,7 +9,20 @@ authors:
     given-names: Ryan
   - family-names: Salman
     given-names: Samer
-version: 1.0.0
+  - family-names: Abdallah
+    given-names: Yara
+  - family-names: Baki
+    given-names: Zain
+  - family-names: Gerges
+    given-names: Carol
+  - family-names: Shatby
+    given-names: Anthony
+  - family-names: Bhagat
+    given-names: Ishaan
+  - family-names: Tripuraneni
+    given-names: Ajay
+version: v1.0.0
 date-released: 2026-08-07
 license: MIT
 repository-code: "https://github.com/ZaneSalman/spine-neurologic-responsiveness-mimic-eicu"
+doi: 10.5281/zenodo.21841703
