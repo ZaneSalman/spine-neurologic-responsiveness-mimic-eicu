@@ -46,6 +46,7 @@ After the earlier extraction stages have written their intermediate files:
 ```bash
 python scripts/make_first_gcs.py /path/to/analysis_folder
 python scripts/first_gcs_manuscript_analysis.py /path/to/analysis_folder
+python scripts/make_figure2.py first_gcs_manuscript_results.json
 ```
 
 The first command writes `mimic_first_gcs.csv` (patient level; keep it local), which the two-database and limitation scripts also read, so copy the scripts into the analysis folder or run it there first. The second command prints aggregate results only.

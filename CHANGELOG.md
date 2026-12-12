@@ -12,7 +12,8 @@ In v1.0.0 the MIMIC-IV exposure described as the "first" GCS was taken from the 
 
 ### Added
 - `scripts/make_first_gcs.py`: first, lowest and last total GCS from the charted components.
-- `scripts/first_gcs_manuscript_analysis.py`: the GCS results reported in the manuscript and supplement, including sedation-stratified risks and added discrimination.
+- `scripts/first_gcs_manuscript_analysis.py`: the GCS results reported in the manuscript and supplement, including sedation-stratified risks, added discrimination, and a sensitivity analysis excluding stays with no assessment after hour 24.
+- `scripts/make_figure2.py`: the manuscript's Figure 2, drawn from the aggregate results.
 
 ### Changed
 - `two_database_harmonized_analysis.py`, `two_database_delirium_coma_analysis.py` and `address_remaining_limitations.py` use the first GCS.

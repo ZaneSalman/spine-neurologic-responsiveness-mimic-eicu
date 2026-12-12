@@ -52,6 +52,10 @@ def load(root):
     repeated = span.index[(span["size"] >= 2) & (span["max"] - span["min"] >= 1)]
     m["late_coma_repeated"] = m.stay_id.isin(repeated).astype(int)
 
+    # Any sedation (RASS) or delirium assessment in hours 24-168.
+    later = events[events.domain.isin(["rass", "delirium"]) & events.hours_from_icu.between(24, 168)]
+    m["assessed_later"] = m.stay_id.isin(later.stay_id).astype(int)
+
     eligible = pd.read_csv(root / "eicu_spine_outcome_feasibility_cohort.csv")
     eligible["age"] = pd.to_numeric(eligible.age.replace({"> 89": "90"}), errors="coerce")
     eligible["male"] = eligible.gender.eq("Male").astype(int)
@@ -214,6 +218,12 @@ def analyse(m, e, eligible):
             for feature in ("gcs_first", "gcs_min"):
                 out[f"restriction|{name}|{o}|{feature}"] = odds_ratio(frame, o, feature=feature)
     out["sedative_adjusted"] = odds_ratio(m, "late_abd", covariates=("sed",))
+    # Sensitivity: exclude stays with no assessment after hour 24.
+    seen = m[m.assessed_later.eq(1)]
+    out["assessed|n"] = {"assessed": len(seen), "not_assessed": len(m) - len(seen)}
+    out["assessed|all"] = odds_ratio(seen, "late_abd")
+    out["assessed|no_sed"] = odds_ratio(seen[seen.sed.eq(0)], "late_abd")
+    out["assessed|sedative_adjusted"] = odds_ratio(seen, "late_abd", covariates=("sed",))
     out["sedative_odds_ratio"] = covariate_odds_ratio(m, "sed")
     out["sedative_ventilation_adjusted"] = odds_ratio(m, "late_abd", covariates=("sed", "vent"))
     out["sedative_interaction"] = odds_ratio(m, "late_abd", product="sed")
