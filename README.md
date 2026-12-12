@@ -2,7 +2,9 @@
 
 Reproducibility code for the manuscript:
 
-> Early Neurologic Responsiveness and Subsequent Delirium or Coma After Spine Surgery: A Two-Database Critical-Care Study
+> Early Glasgow Coma Scale and Later Delirium or Coma After Spine Surgery: How Much of the Signal Is Sedation?
+
+**Correction in v1.1.0:** v1.0.0 used the lowest, not the first, first-day GCS for MIMIC-IV. See [CHANGELOG.md](CHANGELOG.md).
 
 The study uses credentialed-access MIMIC-IV, MIMIC-IV-Note, and eICU Collaborative Research Database data distributed through PhysioNet. This repository contains analysis code and variable logic only. It does **not** contain patient-level data, clinical notes, identifiers, credentials, or restricted derived datasets.
 
@@ -37,6 +39,17 @@ export MIMIC_DATA_DIR=/path/to/mimic/files
 export EICU_DATA_DIR=/path/to/eicu/files
 ```
 
+## Reproducing the manuscript GCS results
+
+After the earlier extraction stages have written their intermediate files:
+
+```bash
+python scripts/make_first_gcs.py /path/to/analysis_folder
+python scripts/first_gcs_manuscript_analysis.py /path/to/analysis_folder
+```
+
+The first command writes `mimic_first_gcs.csv` (patient level; keep it local), which the two-database and limitation scripts also read, so copy the scripts into the analysis folder or run it there first. The second command prints aggregate results only.
+
 ## Analysis organization
 
 The `scripts/` directory contains the auditable analysis stages:
@@ -58,7 +71,8 @@ The scripts intentionally expect intermediate files created by earlier stages. F
 
 - Exposure window: ICU hours 0–24.
 - Outcome window: ICU hours 24–168, ICU discharge, or death.
-- Early neurologic responsiveness: first valid total GCS during hours 0–24.
+- Early neurologic responsiveness: first charted total GCS during hours 0–24 (all three components at the same time). The lowest total in the same window is a sensitivity analysis.
+- `gcs_admission`: the lowest total in hours 0–24, despite its name.
 - Delirium: positive structured assessment of acute cognitive dysfunction.
 - Coma: observed RASS of −4 or −5.
 - Composite: delirium or coma.
@@ -76,9 +90,11 @@ The clinical categories and decline threshold were selected post hoc for interpr
 
 ## Citation
 
-Please cite the final peer-reviewed article when available. The archived software release is:
+Please cite the final peer-reviewed article when available. The corrected software is release v1.1.0 of this repository:
 
-> Salman Z, Zeitouny R, Salman S, Abdallah Y, Baki Z, Gerges C, Shatby A, Bhagat I, Tripuraneni A. Early Neurologic Responsiveness After Spine Surgery: MIMIC-IV and eICU Analysis Code. Version v1.0.0. Zenodo. 2026. https://doi.org/10.5281/zenodo.21841703
+> Salman Z, Zeitouny R, Salman S, Abdallah Y, Baki Z, Gerges C, Shatby A, Bhagat I, Tripuraneni A. Early Neurologic Responsiveness After Spine Surgery: MIMIC-IV and eICU Analysis Code. Version v1.1.0. 2026. https://github.com/ZaneSalman/spine-neurologic-responsiveness-mimic-eicu
+
+The earlier, uncorrected release v1.0.0 is archived at https://doi.org/10.5281/zenodo.21841703 and is superseded.
 
 ## License
 

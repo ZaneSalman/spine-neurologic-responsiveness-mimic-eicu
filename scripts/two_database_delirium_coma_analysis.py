@@ -38,7 +38,9 @@ def interaction_fit(frame, outcome):
 
 m = pd.read_csv(ROOT / "analytic_cohort_dynamic_trajectories.csv")
 m = m[m.incident_abd_risk.eq(1)].copy()
-m["database"] = "MIMIC-IV"; m["site"] = "MIMIC-IV"; m["gcs_first"] = m.gcs_admission
+m["database"] = "MIMIC-IV"; m["site"] = "MIMIC-IV"
+# First charted total GCS (gcs_admission is the lowest first-24h total). Run make_first_gcs.py first.
+m = m.merge(pd.read_csv(ROOT / "mimic_first_gcs.csv")[["stay_id", "gcs_first"]], on="stay_id", how="left", validate="one_to_one")
 m = m[["subject_id", "age", "male", "database", "site", "gcs_first", "late_abd", "late_delirium", "late_coma"]]
 
 e = pd.read_csv(ROOT / "eicu_spine_outcome_feasibility_cohort.csv")

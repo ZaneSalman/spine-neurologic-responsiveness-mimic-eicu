@@ -12,15 +12,15 @@ def z(s):
     sd=s.std(ddof=0);return (s-s.mean())/sd if sd else s*0
 
 def fit_gcs(frame,outcome):
-    cols=[outcome,'gcs_admission','age','male']
+    cols=[outcome,'gcs_first','age','male']
     x=frame[cols].dropna().copy()
     if len(x)<20 or x[outcome].sum()<3:return {'n':len(x),'events':int(x[outcome].sum()),'estimable':False}
-    for c in ['gcs_admission','age']:x[c+'_z']=z(x[c])
-    terms=['gcs_admission_z','age_z','male']
+    for c in ['gcs_first','age']:x[c+'_z']=z(x[c])
+    terms=['gcs_first_z','age_z','male']
     m=sm.GLM(x[outcome].astype(int),sm.add_constant(x[terms].astype(float),has_constant='add'),family=sm.families.Binomial()).fit(cov_type='HC3')
-    ci=m.conf_int().loc['gcs_admission_z']
-    return {'n':len(x),'events':int(x[outcome].sum()),'or':float(np.exp(m.params.gcs_admission_z)),
-            'low':float(np.exp(ci.iloc[0])),'high':float(np.exp(ci.iloc[1])),'p':float(m.pvalues.gcs_admission_z),'estimable':True}
+    ci=m.conf_int().loc['gcs_first_z']
+    return {'n':len(x),'events':int(x[outcome].sum()),'or':float(np.exp(m.params.gcs_first_z)),
+            'low':float(np.exp(ci.iloc[0])),'high':float(np.exp(ci.iloc[1])),'p':float(m.pvalues.gcs_first_z),'estimable':True}
 
 def smd_cont(a,b):
     a=pd.to_numeric(a,errors='coerce').dropna();b=pd.to_numeric(b,errors='coerce').dropna()
@@ -35,6 +35,8 @@ dyn=pd.read_csv(ROOT/'analytic_cohort_dynamic_trajectories.csv')
 proc=pd.read_csv(ROOT/'analytic_cohort_procedure_enhanced.csv')
 m=dyn.merge(proc[['stay_id','invasive_vent_any_24h','invasive_vent_minutes_24h','pacu_before_icu','procedure_confirmed','procedure_preicu_confirmed','pre_icu_careunit']],on='stay_id',how='left',validate='one_to_one')
 m=m[m.incident_abd_risk.eq(1)].copy()
+# First charted total GCS (gcs_admission is the lowest first-24h total). Run make_first_gcs.py first.
+m=m.merge(pd.read_csv(ROOT/'mimic_first_gcs.csv')[['stay_id','gcs_first']],on='stay_id',how='left',validate='one_to_one')
 
 # Strict coma: at least two RASS -4/-5 measurements separated by >=60 minutes during hours 24-168.
 v=pd.read_csv(ROOT/'value_level_chartevents_7d.csv.gz',usecols=['stay_id','charttime','hours_from_icu','domain','valuenum'])
@@ -69,7 +71,7 @@ for name,f in peri.items():
 # Pain-score missingness profile in the incident-risk cohort.
 m['pain_observed']=m.pain_mean.notna().astype(int);yes=m[m.pain_observed.eq(1)];no=m[m.pain_observed.eq(0)]
 pain_profile={'observed_n':len(yes),'missing_n':len(no),'observed_events':int(yes.late_abd.sum()),'missing_events':int(no.late_abd.sum()),'comparisons':{}}
-for c in ['gcs_admission','age','icu_los_days','sedative_event_n_24h','invasive_vent_minutes_24h']:
+for c in ['gcs_first','age','icu_los_days','sedative_event_n_24h','invasive_vent_minutes_24h']:
     pain_profile['comparisons'][c]={'observed_mean':float(pd.to_numeric(yes[c],errors='coerce').mean()),'missing_mean':float(pd.to_numeric(no[c],errors='coerce').mean()),'smd':smd_cont(yes[c],no[c])}
 for c in ['male','mh_any','invasive_vent_any_24h','sedative_any_24h','late_abd','late_delirium','late_coma']:
     pain_profile['comparisons'][c]={'observed_pct':float(yes[c].mean()),'missing_pct':float(no[c].mean()),'smd':smd_bin(yes[c],no[c])}

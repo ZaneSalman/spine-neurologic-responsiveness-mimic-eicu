@@ -23,7 +23,9 @@ def fit(frame,feature,cluster=None,interaction=False):
 
 # MIMIC primary incident-risk cohort.
 m=pd.read_csv(ROOT/'analytic_cohort_dynamic_trajectories.csv')
-m=m[m.incident_abd_risk.eq(1)].copy(); m['database']='MIMIC-IV';m['site']='MIMIC-IV';m['gcs_first']=m.gcs_admission;m['pain_early']=m.pain_mean
+m=m[m.incident_abd_risk.eq(1)].copy(); m['database']='MIMIC-IV';m['site']='MIMIC-IV';m['pain_early']=m.pain_mean
+# First charted total GCS (gcs_admission is the lowest first-24h total). Run make_first_gcs.py first.
+m=m.merge(pd.read_csv(ROOT/'mimic_first_gcs.csv')[['stay_id','gcs_first']],on='stay_id',how='left',validate='one_to_one')
 m=m[['subject_id','late_abd','age','male','database','site','gcs_first','pain_early']]
 
 # eICU exact harmonized outcome-surveillance cohort.

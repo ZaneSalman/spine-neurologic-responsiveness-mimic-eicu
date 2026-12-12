@@ -21,8 +21,7 @@ authors:
     given-names: Ishaan
   - family-names: Tripuraneni
     given-names: Ajay
-version: v1.0.0
-date-released: 2026-08-07
+version: v1.1.0
+date-released: 2026-12-12
 license: MIT
 repository-code: "https://github.com/ZaneSalman/spine-neurologic-responsiveness-mimic-eicu"
-doi: 10.5281/zenodo.21841703
